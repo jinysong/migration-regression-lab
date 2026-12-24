@@ -1,0 +1,10 @@
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets.*
+__pycache__/
+.venv/
+.DS_Store
+AGENTS.md

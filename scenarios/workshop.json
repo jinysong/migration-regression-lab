@@ -1,0 +1,22 @@
+[
+  {
+    "user": "We have 24 guests and six tables. How many guests per table?",
+    "assistant": "Seat four guests at each table."
+  },
+  {
+    "user": "Each guest needs two brushes. How many brushes?",
+    "assistant": "You need 48 brushes."
+  },
+  {
+    "user": "Add six spares.",
+    "assistant": "Bring 54 brushes in total."
+  },
+  {
+    "user": "How many per table including spares?",
+    "assistant": "Put nine brushes on each table."
+  },
+  {
+    "user": "Write a setup note.",
+    "assistant": "Prepare six tables with four seats and nine brushes each."
+  }
+]

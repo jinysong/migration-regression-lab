@@ -1,0 +1,22 @@
+[
+  {
+    "user": "Pack 36 notebooks in boxes of six. How many boxes?",
+    "assistant": "You need six boxes."
+  },
+  {
+    "user": "Send two boxes to Pine Hall.",
+    "assistant": "Pine Hall gets 12 notebooks. Four boxes remain."
+  },
+  {
+    "user": "Split the rest between Lake Hall and Hill Hall.",
+    "assistant": "Each gets two boxes of six notebooks."
+  },
+  {
+    "user": "How many labels if each box needs one?",
+    "assistant": "Print six labels."
+  },
+  {
+    "user": "Summarize the shipment.",
+    "assistant": "Pine Hall, Lake Hall and Hill Hall each receive two boxes containing 12 notebooks in total per hall."
+  }
+]

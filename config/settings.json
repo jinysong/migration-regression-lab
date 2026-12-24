@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "repeats": 3,
+  "models": {
+    "older": {"name": "gpt-6.1-sol", "price_status": "unconfirmed placeholder"},
+    "newer": {"name": "gpt-6.2-sol", "price_status": "as supplied"}
+  },
+  "shared_usd_per_million_tokens": {
+    "input": 2.00,
+    "cached": 0.10,
+    "cache_write_30m": 2.50,
+    "output": 10.00
+  },
+  "setups": {
+    "A": ["older", "original"],
+    "B": ["newer", "original"],
+    "C": ["newer", "corrected"],
+    "D": ["older", "corrected"]
+  }
+}
