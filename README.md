@@ -1,0 +1,48 @@
+# Migration regression lab
+
+Can a model upgrade make requests more expensive even when the app still gets cache hits? This Python project explores one possible cause. The conversation history may still be cached while the app pays full price for the same instructions on every turn.
+
+**SIMULATED experiment.** The repository currently contains the experiment inputs and six checks. The fake API, cost calculator, runner and report are planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
+
+## Run the checks
+
+Use Python 3.10 or newer. From the repository root, run this command with no extra packages or API key.
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and planned request count.
+
+## What changes between setups?
+
+The original code sends reusable instructions in the top-level `instructions` field. The corrected code moves the same text into a `developer` message at the start of `input`. Each setup gets the same user messages and fixed assistant replies.
+
+| Model label | Original code | Corrected code |
+| --- | --- | --- |
+| Older | A | D |
+| Newer | B | C |
+
+- **A → B** measures the upgrade with the original code.
+- **B → C** isolates the effect of moving the instructions on the newer model.
+- **D → C** measures the upgrade with the corrected code.
+- **A → C** shows the overall outcome. Both the model and the code change.
+
+See [settings](config/settings.json) for model labels, prices and repeat settings. The older model's price is **unconfirmed**. Both models use the same rates as a placeholder for that comparison.
+
+## Why a cache hit can be misleading
+
+The planned fake API will reuse an exact match at the start of a prompt once that match reaches 1,024 tokens. The lab approximates one token as one whitespace-separated word. The first turn starts with an empty cache.
+
+In setup B, the fake API will exclude top-level instructions from caching and bill them at the full input rate. The [inventory conversation](scenarios/inventory.json) shows why this matters. By turn three, the conversation alone exceeds 1,024 words. Turn four repeats that entire prefix, so it can get a cache hit even while all the [shared instructions](config/instructions.txt) remain full-price.
+
+The planned report will compare costs and two rates across all turns, including first turns.
+
+| Metric | Calculation |
+| --- | --- |
+| **Token hit rate (primary)** | Total cached tokens ÷ total input tokens |
+| Request hit rate | Requests with a cache read ÷ total requests |
+
+The [three conversations](scenarios/) each have five turns. Four setups and three repeats give **180 planned requests**. Repeats check that each run starts with its own empty cache. They provide no basis for claims of statistical significance.
+
+See [draft design decisions](DECISIONS.md) for the reasoning behind the experiment.
