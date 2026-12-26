@@ -10,3 +10,5 @@
 - Give each conversation its own fake API instance. A shared cache keyed by the instruction marker would mix runs in B because the marker is outside the cacheable input.
 - Keep only the previous eligible prompt. Searching older turns could reuse a prefix that disappeared from the last request. Pass the full message list each time so the caller controls where the developer message goes.
 - Use one whitespace-separated marker per repeat in the inventory test. This keeps the shared instruction file unchanged and makes the extra input token explicit.
+- Use decimal dollars and keep sub-cent precision. Binary floats can introduce rounding errors, and rounding each request to cents would hide small changes.
+- Pass the price table into the calculator instead of embedding rates. This keeps settings as the single source of prices. Reject invalid counts instead of silently correcting them so accounting errors surface in tests.

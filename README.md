@@ -2,7 +2,7 @@
 
 Can a model upgrade make requests more expensive even when the app still gets cache hits? This Python project explores one possible cause. The conversation history may still be cached while the app pays full price for the same instructions on every turn.
 
-**SIMULATED experiment.** The repository currently contains the experiment inputs, a [fake API](src/lab/fake_api.py) and tests. The cost calculator, runner and report are planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
+**SIMULATED experiment.** The repository currently contains the experiment inputs, a [fake API](src/lab/fake_api.py), a [cost calculator](src/lab/cost.py) and tests. The runner and report are planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
 
 ## Run the checks
 
@@ -13,6 +13,10 @@ python3 -m unittest discover -s tests -v
 ```
 
 The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and planned request count. They also check cache reads and writes across all four setups, including the 1,023 and 1,024 token boundary.
+
+## Cost per request
+
+Pass one fake API response and the `shared_usd_per_million_tokens` table from [settings](config/settings.json) to `calculate_cost(usage, prices)`. It subtracts cache reads and writes from total input to find uncached input. It charges each group once, adds output charges and returns a simulated USD total as a `Decimal`. Missing, negative or non-integer counts and reads plus writes above total input raise `ValueError`.
 
 ## What changes between setups?
 
