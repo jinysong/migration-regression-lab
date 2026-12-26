@@ -7,3 +7,6 @@
 - Include a long inventory review alongside two short scripts. Short scripts alone could hide a bug that disables all caching in B. Isolate each conversation's cache because B excludes the instruction marker.
 - Share one price table instead of guessing older rates. The older price is an unconfirmed placeholder. Use the supplied newer rates for this simulation.
 - Report both hit rates including first turns. A request hit alone cannot show how much input was reused, so the primary measure is cached tokens divided by total input tokens.
+- Give each conversation its own fake API instance. A shared cache keyed by the instruction marker would mix runs in B because the marker is outside the cacheable input.
+- Keep only the previous eligible prompt. Searching older turns could reuse a prefix that disappeared from the last request. Pass the full message list each time so the caller controls where the developer message goes.
+- Use one whitespace-separated marker per repeat in the inventory test. This keeps the shared instruction file unchanged and makes the extra input token explicit.

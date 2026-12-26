@@ -2,7 +2,7 @@
 
 Can a model upgrade make requests more expensive even when the app still gets cache hits? This Python project explores one possible cause. The conversation history may still be cached while the app pays full price for the same instructions on every turn.
 
-**SIMULATED experiment.** The repository currently contains the experiment inputs and six checks. The fake API, cost calculator, runner and report are planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
+**SIMULATED experiment.** The repository currently contains the experiment inputs, a [fake API](src/lab/fake_api.py) and tests. The cost calculator, runner and report are planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
 
 ## Run the checks
 
@@ -12,7 +12,7 @@ Use Python 3.10 or newer. From the repository root, run this command with no ext
 python3 -m unittest discover -s tests -v
 ```
 
-The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and planned request count.
+The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and planned request count. They also check cache reads and writes across all four setups, including the 1,023 and 1,024 token boundary.
 
 ## What changes between setups?
 
@@ -32,9 +32,9 @@ See [settings](config/settings.json) for model labels, prices and repeat setting
 
 ## Why a cache hit can be misleading
 
-The planned fake API will reuse an exact match at the start of a prompt once that match reaches 1,024 tokens. The lab approximates one token as one whitespace-separated word. The first turn starts with an empty cache.
+Create a fresh `FakeAPI` for each conversation run. It reuses the longest matching prefix of the previous turn’s input when at least 1,024 tokens match. For a cacheable prompt of at least 1,024 tokens, it writes the remaining eligible tokens. A scripted reply counts as output and enters the next request as history. The lab approximates one token as one whitespace-separated word. The first turn starts with an empty cache.
 
-In setup B, the fake API will exclude top-level instructions from caching and bill them at the full input rate. The [inventory conversation](scenarios/inventory.json) shows why this matters. By turn three, the conversation alone exceeds 1,024 words. Turn four repeats that entire prefix, so it can get a cache hit even while all the [shared instructions](config/instructions.txt) remain full-price.
+In setup B, the fake API excludes top-level instructions from both reads and writes. These tokens count as uncached input. The [inventory conversation](scenarios/inventory.json) shows why this matters. By turn three, the conversation alone exceeds 1,024 words. Turn four repeats that entire prefix, so it can get a cache hit even while all the [shared instructions](config/instructions.txt) remain full-price.
 
 The planned report will compare costs and two rates across all turns, including first turns.
 
