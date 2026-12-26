@@ -1,28 +1,44 @@
 # Migration regression lab
 
-Can a model upgrade make requests more expensive even when the app still gets cache hits? This Python project explores one possible cause. The conversation history may still be cached while the app pays full price for the same instructions on every turn.
+Can a model upgrade make requests more expensive even when the app still gets cache hits?
 
-**SIMULATED experiment.** The repository currently contains the experiment inputs, a [fake API](src/lab/fake_api.py), a [cost calculator](src/lab/cost.py) a [runner](src/lab/runner.py) and tests. The report is planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
+**SIMULATED result** — Across 45 requests per setup, the upgrade raised total cost by 198.43% with the original code. Moving reusable instructions into the first developer message cut the newer model’s cost by 66.49%. The lab uses a fake API. These numbers describe the simulation only.
 
-## Run the SIMULATED experiment
+[Read the full report](results/report.md) · [Inspect the 180 requests](results/requests.jsonl) · [Review the assumptions](DECISIONS.md)
 
-From the repository root, run this command.
+## What changed?
+
+On turn 4 of the inventory conversation, both versions recorded a cache hit. The original code reused 1,348 tokens of conversation history while paying full price for 1,810 instruction tokens. The corrected code reused all 3,158 tokens. The reply stayed the same.
+
+The fix has an upfront cost. Writing the instructions to the cache makes the first turn more expensive. The savings come from reusing them on later turns.
+
+## Reproduce the results
+
+Use Python 3.10 or newer from the repository root. No extra packages or API key are required.
 
 ```sh
-python3 -m src.lab.runner
+python3 -m src.lab.runner && python3 -m src.lab.report
 ```
 
 Each run replaces [results/requests.jsonl](results/requests.jsonl) with one JSON object per request. Each object includes `"simulated": true` and a decimal string for `cost` in USD. The seed (42 by default), setup, scenario and repeat form a one-word marker. Identical inputs and settings produce identical output.
 
-## Run the checks
+## Generate the report
 
-Use Python 3.10 or newer. From the repository root, run this command with no extra packages or API key.
+Run this command to rebuild [results/report.md](results/report.md) from the saved request log.
+
+```sh
+python3 -m src.lab.report
+```
+
+The report flags a regression when total cost rises by more than the `cost_regression_limit_percent` in [settings](config/settings.json). An increase of exactly 5% passes under the default limit. Regenerate the request log first if you change prices or inputs.
+
+## Run the checks
 
 ```sh
 python3 -m unittest discover -s tests -v
 ```
 
-The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and 180 unique request records, fresh caches and byte-for-byte reproducibility. They also check cache reads and writes across all four setups, including the 1,023 and 1,024 token boundary.
+The tests cover input validation, the 1,024-token cache boundary, cost calculations, cache isolation and reproducible output. They also check the report’s hit rates and regression threshold, including a setup compared with itself.
 
 ## Cost per request
 
@@ -42,7 +58,7 @@ The original code sends reusable instructions in the top-level `instructions` fi
 - **D → C** measures the upgrade with the corrected code.
 - **A → C** shows the overall outcome. Both the model and the code change.
 
-See [settings](config/settings.json) for model labels, prices and repeat settings. The older model's price is **unconfirmed**. Both models use the same rates as a placeholder for that comparison.
+See [settings](config/settings.json) for model labels, prices and repeat settings. The older model's price and caching behavior are **unconfirmed**. Both models use the same rates as a placeholder for that comparison.
 
 ## Why a cache hit can be misleading
 
@@ -50,7 +66,7 @@ Create a fresh `FakeAPI` for each conversation run. It reuses the longest matchi
 
 In setup B, the fake API excludes top-level instructions from both reads and writes. These tokens count as uncached input. The [inventory conversation](scenarios/inventory.json) shows why this matters. By turn three, the conversation alone exceeds 1,024 words. Turn four repeats that entire prefix, so it can get a cache hit even while all the [shared instructions](config/instructions.txt) remain full-price.
 
-The planned report will compare costs and two rates across all turns, including first turns.
+The report compares costs and two rates across all turns, including first turns.
 
 | Metric | Calculation |
 | --- | --- |

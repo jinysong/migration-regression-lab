@@ -14,3 +14,6 @@
 - Pass the price table into the calculator instead of embedding rates. This keeps settings as the single source of prices. Reject invalid counts instead of silently correcting them so accounting errors surface in tests.
 - Build a one-word marker from the seed, setup, scenario and repeat. Random identifiers would make reruns harder to reproduce. Sort scenario files so filesystem order cannot change the log.
 - Replace the JSON Lines file on each run. Appending would mix experiments. Store USD costs as decimal strings to preserve exact amounts through JSON without converting to binary floats.
+- Read the saved request log instead of replaying the experiment for the report. This keeps the comparisons tied to the records readers can inspect.
+- Compare unrounded costs against a configurable percentage. Rounding before the comparison could hide a small breach. Exactly the limit passes.
+- Show changes in hit rates as percentage points rather than relative percentages so the differences can be read directly from the rates.

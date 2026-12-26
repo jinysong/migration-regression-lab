@@ -1,6 +1,7 @@
 {
   "seed": 42,
   "repeats": 3,
+  "cost_regression_limit_percent": 5,
   "models": {
     "older": {"name": "gpt-6.1-sol", "price_status": "unconfirmed placeholder"},
     "newer": {"name": "gpt-6.2-sol", "price_status": "as supplied"}
