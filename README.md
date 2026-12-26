@@ -2,7 +2,17 @@
 
 Can a model upgrade make requests more expensive even when the app still gets cache hits? This Python project explores one possible cause. The conversation history may still be cached while the app pays full price for the same instructions on every turn.
 
-**SIMULATED experiment.** The repository currently contains the experiment inputs, a [fake API](src/lab/fake_api.py), a [cost calculator](src/lab/cost.py) and tests. The runner and report are planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
+**SIMULATED experiment.** The repository currently contains the experiment inputs, a [fake API](src/lab/fake_api.py), a [cost calculator](src/lab/cost.py) a [runner](src/lab/runner.py) and tests. The report is planned. There are no live API calls or benchmark results. The caching rules below are assumptions for the simulation.
+
+## Run the SIMULATED experiment
+
+From the repository root, run this command.
+
+```sh
+python3 -m src.lab.runner
+```
+
+Each run replaces [results/requests.jsonl](results/requests.jsonl) with one JSON object per request. Each object includes `"simulated": true` and a decimal string for `cost` in USD. The seed (42 by default), setup, scenario and repeat form a one-word marker. Identical inputs and settings produce identical output.
 
 ## Run the checks
 
@@ -12,7 +22,7 @@ Use Python 3.10 or newer. From the repository root, run this command with no ext
 python3 -m unittest discover -s tests -v
 ```
 
-The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and planned request count. They also check cache reads and writes across all four setups, including the 1,023 and 1,024 token boundary.
+The checks validate the setup pairs, shared prices, scripted turns, instruction length, long conversation prefix and 180 unique request records, fresh caches and byte-for-byte reproducibility. They also check cache reads and writes across all four setups, including the 1,023 and 1,024 token boundary.
 
 ## Cost per request
 
@@ -47,6 +57,6 @@ The planned report will compare costs and two rates across all turns, including 
 | **Token hit rate (primary)** | Total cached tokens ÷ total input tokens |
 | Request hit rate | Requests with a cache read ÷ total requests |
 
-The [three conversations](scenarios/) each have five turns. Four setups and three repeats give **180 planned requests**. Repeats check that each run starts with its own empty cache. They provide no basis for claims of statistical significance.
+The [three conversations](scenarios/) each have five turns. Four setups and three repeats give **180 requests**. Repeats check that each run starts with its own empty cache. They provide no basis for claims of statistical significance.
 
 See [draft design decisions](DECISIONS.md) for the reasoning behind the experiment.

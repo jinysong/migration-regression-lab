@@ -12,3 +12,5 @@
 - Use one whitespace-separated marker per repeat in the inventory test. This keeps the shared instruction file unchanged and makes the extra input token explicit.
 - Use decimal dollars and keep sub-cent precision. Binary floats can introduce rounding errors, and rounding each request to cents would hide small changes.
 - Pass the price table into the calculator instead of embedding rates. This keeps settings as the single source of prices. Reject invalid counts instead of silently correcting them so accounting errors surface in tests.
+- Build a one-word marker from the seed, setup, scenario and repeat. Random identifiers would make reruns harder to reproduce. Sort scenario files so filesystem order cannot change the log.
+- Replace the JSON Lines file on each run. Appending would mix experiments. Store USD costs as decimal strings to preserve exact amounts through JSON without converting to binary floats.
